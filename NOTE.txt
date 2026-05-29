@@ -1,9 +1,0 @@
-  文件位置： app\build\outputs\apk\release\app-release.apk（约 3.2 MB，比 debug 版小）
-
-  签名密钥信息（请妥善保存）：
-  - 密钥文件：app\blelock-release.jks
-  - 密钥别名：blelock
-  - 密码：android123
-
-  ▎ 注意：密钥文件非常重要，日后更新 App 必须用同一个密钥重新签名，丢失后无法覆盖安装已有版本。建议将
-  ▎ blelock-release.jks 备份到安全位置，并且不要提交到 git 仓库。
