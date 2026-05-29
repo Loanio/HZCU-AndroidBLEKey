@@ -1,6 +1,7 @@
 package com.blelock.app
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.bluetooth.*
 import android.bluetooth.le.*
 import android.content.ContentValues
@@ -16,16 +17,100 @@ import android.widget.Toast
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.dnsoverhttps.DnsOverHttps
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.net.InetAddress
 import java.util.UUID
 
 @SuppressLint("MissingPermission")
 class NativeBridge(private val context: Context, private val webView: WebView) {
 
     private val ui   = Handler(Looper.getMainLooper())
-    private val http = OkHttpClient()
+    private val systemDns = Dns.SYSTEM
+    private val dohBootstrapClient = OkHttpClient.Builder().build()
+    private val dohResolvers = listOf(
+        DnsOverHttps.Builder()
+            .client(dohBootstrapClient)
+            .url("https://dns.alidns.com/dns-query".toHttpUrl())
+            .bootstrapDnsHosts(
+                listOf(
+                    InetAddress.getByName("223.5.5.5"),
+                    InetAddress.getByName("223.6.6.6"),
+                    InetAddress.getByName("2400:3200::1"),
+                    InetAddress.getByName("2400:3200:baba::1")
+                )
+            )
+            .build(),
+        DnsOverHttps.Builder()
+            .client(dohBootstrapClient)
+            .url("https://doh.pub/dns-query".toHttpUrl())
+            .bootstrapDnsHosts(
+                listOf(
+                    InetAddress.getByName("119.29.29.29"),
+                    InetAddress.getByName("119.28.28.28"),
+                    InetAddress.getByName("2402:4e00::"),
+                    InetAddress.getByName("2402:4e00:1::")
+                )
+            )
+            .build(),
+        DnsOverHttps.Builder()
+            .client(dohBootstrapClient)
+            .url("https://doh.360.cn/dns-query".toHttpUrl())
+            .bootstrapDnsHosts(
+                listOf(
+                    InetAddress.getByName("101.226.4.6"),
+                    InetAddress.getByName("218.30.118.6")
+                )
+            )
+            .build(),
+        DnsOverHttps.Builder()
+            .client(dohBootstrapClient)
+            .url("https://doh.114dns.com/dns-query".toHttpUrl())
+            .bootstrapDnsHosts(
+                listOf(
+                    InetAddress.getByName("114.114.114.114"),
+                    InetAddress.getByName("114.114.115.115")
+                )
+            )
+            .build()
+    )
+    private val reliableDns = object : Dns {
+        override fun lookup(hostname: String): List<InetAddress> {
+            var last: Exception? = null
+            for (resolver in dohResolvers) {
+                try {
+                    val result = resolver.lookup(hostname)
+                    if (result.isNotEmpty()) return result
+                } catch (e: Exception) {
+                    last = e
+                }
+            }
+            return try {
+                systemDns.lookup(hostname)
+            } catch (e: Exception) {
+                if (last != null) throw last
+                throw e
+            }
+        }
+    }
+    private val http = OkHttpClient.Builder()
+        .dns(reliableDns)
+        .build()
+
+    @JavascriptInterface
+    fun exitApp() {
+        ui.post {
+            val activity = context as? Activity ?: return@post
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                activity.finishAndRemoveTask()
+            } else {
+                activity.finish()
+            }
+        }
+    }
 
     // ── BLE state ─────────────────────────────────────────────────────
     private val btAdapter: BluetoothAdapter? by lazy {

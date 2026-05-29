@@ -91,6 +91,69 @@
     }
     .field input:focus { border-color: var(--accent); }
 
+    .feature-field {
+      justify-content: space-between; align-items: center;
+      gap: 14px; padding: 8px 0; margin-bottom: 2px;
+    }
+    .feature-copy { min-width: 0; flex: 1; }
+    .field .feature-name {
+      display: block; width: auto; color: var(--text);
+      font-size: .84rem; font-weight: 600; line-height: 1.25;
+    }
+    .feature-desc {
+      color: var(--muted); font-size: .68rem; line-height: 1.35;
+      margin-top: 3px;
+    }
+    .feature-field input[type=number] {
+      flex: 0 0 112px; max-width: 112px; text-align: right;
+    }
+    .danger-tools {
+      border-top: 1px solid rgba(30,58,95,.75);
+      margin-top: 8px; padding-top: 12px;
+    }
+    .danger-note {
+      color: var(--warn); font-size: .68rem; line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .danger-actions { display: flex; gap: 8px; }
+    .danger-actions .action-btn {
+      border-color: rgba(245,158,11,.55); color: var(--warn);
+    }
+    .danger-actions .action-btn:active {
+      border-color: var(--warn); color: var(--text);
+    }
+    .danger-actions .action-btn:disabled {
+      border-color: var(--border); color: var(--muted);
+      opacity: .45; cursor: not-allowed;
+    }
+
+    .switch-field { justify-content: space-between; }
+    .field label.switch {
+      position: relative; display: inline-block; width: 48px; height: 28px;
+      flex: 0 0 auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .switch input {
+      position: absolute; opacity: 0; width: 0; height: 0;
+      flex: none; padding: 0; border: 0; appearance: none; -webkit-appearance: none;
+    }
+    .switch-slider {
+      position: absolute; inset: 0; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--border);
+      transition: background .18s, border-color .18s;
+    }
+    .switch-slider::before {
+      content: ''; position: absolute; width: 22px; height: 22px;
+      left: 2px; top: 2px; border-radius: 50%; background: var(--muted);
+      transition: transform .18s, background .18s;
+    }
+    .switch input:checked + .switch-slider {
+      background: rgba(59,130,246,.22); border-color: var(--accent);
+    }
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(20px); background: var(--accent);
+    }
+    .switch input:focus-visible + .switch-slider { box-shadow: 0 0 0 2px rgba(59,130,246,.24); }
+
     /* ── Buttons ── */
     .refresh-cfg-btn {
       display: block; width: 100%; margin-top: 12px;
@@ -139,17 +202,26 @@
       color: var(--text); font-size: 1.2rem; line-height: 1;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; -webkit-tap-highlight-color: transparent;
-      transition: border-color .15s, color .15s; flex-shrink: 0;
-      user-select: none;
+      transition: border-color .15s, color .15s, transform .08s; flex-shrink: 0;
+      user-select: none; touch-action: manipulation;
     }
-    .stepper-btn:active { border-color: var(--accent); color: var(--accent); }
-    .delay-display {
-      font-size: 1.5rem; font-weight: 700; color: var(--accent);
-      min-width: 52px; text-align: center; line-height: 1;
+    .stepper-btn:active { border-color: var(--accent); color: var(--accent); transform: scale(.94); }
+    .delay-input {
+      width: 84px; min-height: 42px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      color: var(--accent); font-size: 1.2rem; font-weight: 700; text-align: center;
+      padding: 8px 10px; line-height: 1; outline: none; appearance: none; -webkit-appearance: none;
+      font-family: inherit; touch-action: manipulation; caret-color: var(--accent);
     }
-    .delay-display-unit { font-size: .75rem; color: var(--muted); font-weight: 400; }
-    /* 隐藏原生 number input，保留用于持久化 */
-    #cfg-delay { display: none; }
+    .delay-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(59,130,246,.14); }
+    .delay-display-unit { font-size: .78rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0);
+      white-space: nowrap; border: 0;
+    }
 
     /* ── Lock button ── */
     .btn-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -378,15 +450,13 @@
           <div class="delay-hint">开锁成功后自动关锁等待时间</div>
         </div>
         <div class="delay-stepper">
-          <button class="stepper-btn" onclick="stepDelay(-1)">−</button>
-          <div class="delay-display">
-            <span id="delayDisplay">5</span><br>
-            <span class="delay-display-unit">秒</span>
-          </div>
-          <button class="stepper-btn" onclick="stepDelay(1)">＋</button>
+          <label for="cfg-delay" class="sr-only">关锁延迟秒数</label>
+          <button class="stepper-btn" onclick="stepDelay(-1)" onpointerdown="startDelayHold(-1)" onpointerup="stopDelayHold()" onpointerleave="stopDelayHold()" onpointercancel="stopDelayHold()">−</button>
+          <input type="number" id="cfg-delay" class="delay-input" value="5" min="1" max="300" autocomplete="off" inputmode="numeric" enterkeyhint="done">
+          <span class="delay-display-unit">秒</span>
+          <button class="stepper-btn" onclick="stepDelay(1)" onpointerdown="startDelayHold(1)" onpointerup="stopDelayHold()" onpointerleave="stopDelayHold()" onpointercancel="stopDelayHold()">＋</button>
         </div>
       </div>
-      <input type="number" id="cfg-delay" value="5" min="1" max="300" autocomplete="off">
     </div>
 
     <!-- Lock button -->
@@ -409,11 +479,11 @@
     <div class="card">
       <div class="card-title">账号</div>
       <div class="field">
-        <label>账号</label>
+        <label for="cfg-login">账号</label>
         <input type="text" id="cfg-login" value="" autocomplete="off">
       </div>
       <div class="field">
-        <label>Cookies</label>
+        <label for="cfg-cookies">Cookies</label>
         <input type="text" id="cfg-cookies" value="9B308BAAB362EDEB4DFE42EE2006829B" autocomplete="off" spellcheck="false">
       </div>
       <button class="refresh-cfg-btn" onclick="refreshConfig()">&#x21BB;  刷新配置</button>
@@ -422,19 +492,19 @@
     <div class="card">
       <div class="card-title">钥匙参数</div>
       <div class="field">
-        <label>蓝牙ID</label>
+        <label for="cfg-btid">蓝牙ID</label>
         <input type="text" id="cfg-btid" value="" autocomplete="off" spellcheck="false">
       </div>
       <div class="field">
-        <label>Key ID</label>
+        <label for="cfg-keyid">Key ID</label>
         <input type="text" id="cfg-keyid" value="" autocomplete="off" spellcheck="false">
       </div>
       <div class="field">
-        <label>到期时间</label>
+        <label for="cfg-expire">到期时间</label>
         <input type="text" id="cfg-expire" value="" autocomplete="off">
       </div>
       <div class="field">
-        <label>创建时间</label>
+        <label for="cfg-create">创建时间</label>
         <input type="text" id="cfg-create" value="" autocomplete="off">
       </div>
     </div>
@@ -462,7 +532,50 @@
   ══════════════════════════════════════════════ -->
   <div id="page-dev" class="page">
     <h1>开发者</h1>
-    <p class="subtitle">调试日志</p>
+    <p class="subtitle">遇到bug请把日志红字反馈给作者</p>
+
+    <div class="card" id="experimentalCard">
+      <div class="card-header">
+        <span class="card-title">实验功能</span>
+        <button class="icon-btn" title="实验功能信息" onclick="alert('实验功能说明：\n\n自动开锁：启动 APP 后自动触发一次开锁操作。\n自动开锁延迟：开启自动开锁后，等待指定毫秒数再执行。\n自动退出：收到明确的自动关锁成功结果后退出 APP。\n仅开锁/仅关锁：危险调试操作，可能损坏锁，仅开发调试用。')">ℹ️</button>
+      </div>
+      <div class="card-body">
+        <div class="field feature-field switch-field">
+          <div class="feature-copy">
+            <label class="feature-name" for="cfg-auto-open">自动开锁</label>
+            <div class="feature-desc">启动 APP 后自动触发一次开锁操作</div>
+          </div>
+          <label class="switch" for="cfg-auto-open" aria-label="启动时自动触发一次开锁">
+            <input type="checkbox" id="cfg-auto-open">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+        <div class="field feature-field" id="autoOpenDelayField">
+          <div class="feature-copy">
+            <label class="feature-name" for="cfg-auto-open-delay">自动开锁延迟</label>
+            <div class="feature-desc">开启自动开锁后，等待指定毫秒数再执行</div>
+          </div>
+          <input type="number" id="cfg-auto-open-delay" value="300" min="0" max="60000" autocomplete="off" inputmode="numeric" aria-label="启动后自动点击开锁的延迟毫秒数">
+        </div>
+        <div class="field feature-field switch-field">
+          <div class="feature-copy">
+            <label class="feature-name" for="cfg-auto-exit">自动退出</label>
+            <div class="feature-desc">收到明确的自动关锁成功结果后退出 APP</div>
+          </div>
+          <label class="switch" for="cfg-auto-exit" aria-label="自动关锁成功后自动退出 APP">
+            <input type="checkbox" id="cfg-auto-exit">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+        <div class="danger-tools">
+          <div class="danger-note">危险操作：多人同时使用可能会造成竞态冲突，可能损坏锁，谨慎使用。</div>
+          <div class="danger-actions">
+            <button class="action-btn" id="debugOpenOnlyBtn" onclick="handleDebugLockCommand('openOnly')">仅开锁</button>
+            <button class="action-btn" id="debugCloseOnlyBtn" onclick="handleDebugLockCommand('closeOnly')">仅关锁</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="log-card">
       <div class="log-header">
         <span class="log-title">操作日志</span>
@@ -471,6 +584,7 @@
       <ul id="logList"><li>等待操作...</li></ul>
     </div>
   </div>
+
 
   <!-- ══════════════════════════════════════════════
        Modal: 信息字段选择器
@@ -494,12 +608,12 @@
         <span class="modal-title" id="keyEditorTitle">钥匙详情</span>
         <button class="icon-btn" onclick="closeKeyEditor()">✕</button>
       </div>
-      <div class="field"><label>备注名</label><input type="text" id="edit-label" placeholder="自定义名称" autocomplete="off"></div>
-      <div class="field"><label>蓝牙ID</label><input type="text" id="edit-btid" autocomplete="off" spellcheck="false"></div>
-      <div class="field"><label>Key ID</label><input type="text" id="edit-keyid" autocomplete="off" spellcheck="false" style="font-size:.68rem"></div>
-      <div class="field"><label>到期时间</label><input type="text" id="edit-expire" autocomplete="off"></div>
-      <div class="field"><label>创建时间</label><input type="text" id="edit-create" autocomplete="off"></div>
-      <div class="field"><label>账号</label><input type="text" id="edit-login" autocomplete="off"></div>
+      <div class="field"><label for="edit-label">备注名</label><input type="text" id="edit-label" placeholder="自定义名称" autocomplete="off"></div>
+      <div class="field"><label for="edit-btid">蓝牙ID</label><input type="text" id="edit-btid" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="edit-keyid">Key ID</label><input type="text" id="edit-keyid" autocomplete="off" spellcheck="false" style="font-size:.68rem"></div>
+      <div class="field"><label for="edit-expire">到期时间</label><input type="text" id="edit-expire" autocomplete="off"></div>
+      <div class="field"><label for="edit-create">创建时间</label><input type="text" id="edit-create" autocomplete="off"></div>
+      <div class="field"><label for="edit-login">账号</label><input type="text" id="edit-login" autocomplete="off"></div>
       <button class="btn-primary" onclick="saveKeyEdit()">保存</button>
     </div>
   </div>
@@ -516,7 +630,7 @@
       <button class="btn-file-action" onclick="downloadExportFile()">💾 保存为 JSON 文件</button>
       <div class="modal-divider"><span>或</span></div>
       <p class="hint">长按下方文本全选复制</p>
-      <textarea class="export-ta" id="exportTextarea" readonly></textarea>
+      <textarea class="export-ta" id="exportTextarea" readonly aria-label="导出钥匙配置内容"></textarea>
       <button class="btn-primary" onclick="copyExportText()">📋 复制到剪贴板</button>
     </div>
   </div>
@@ -533,26 +647,27 @@
       <button class="btn-file-action" onclick="triggerFileImport()">📁 从文件导入</button>
       <div class="modal-divider"><span>或</span></div>
       <p class="hint">将钥匙配置 JSON 粘贴到下方</p>
-      <textarea class="export-ta" id="importTextarea" placeholder='{"keys":[...]}' style="height:140px"></textarea>
+      <textarea class="export-ta" id="importTextarea" placeholder='{"keys":[...]}' style="height:140px" aria-label="导入钥匙配置 JSON"></textarea>
       <button class="btn-primary" onclick="importFromText()">确认导入</button>
     </div>
   </div>
 
   <div class="notice" id="notice"></div>
-  <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="handleImportFile(event)">
+  <input type="file" id="importFileInput" accept=".json" style="display:none" aria-label="导入 JSON 文件" onchange="handleImportFile(event)">
 
 <script>
 // ═══════════════════════════════════════════════════════════════════
 //  配置持久化（localStorage）
 // ═══════════════════════════════════════════════════════════════════
 const CFG_KEY = 'ble_lock_cfg';
-const CFG_FIELDS = ['cfg-login','cfg-cookies','cfg-btid','cfg-keyid','cfg-expire','cfg-create','cfg-delay'];
+const CFG_FIELDS = ['cfg-login','cfg-cookies','cfg-btid','cfg-keyid','cfg-expire','cfg-create','cfg-delay','cfg-auto-open','cfg-auto-open-delay','cfg-auto-exit'];
 
 function saveConfig() {
   const data = {};
   for (const id of CFG_FIELDS) {
     const el = document.getElementById(id);
-    if (el) data[id] = el.value;
+    if (!el) continue;
+    data[id] = (el.type === 'checkbox') ? el.checked : el.value;
   }
   try { localStorage.setItem(CFG_KEY, JSON.stringify(data)); } catch(_) {}
 }
@@ -563,7 +678,9 @@ function loadConfig() {
   if (!data) return;
   for (const id of CFG_FIELDS) {
     const el = document.getElementById(id);
-    if (el && data[id] !== undefined) el.value = data[id];
+    if (!el || data[id] === undefined) continue;
+    if (el.type === 'checkbox') el.checked = !!data[id];
+    else el.value = data[id];
   }
 }
 
@@ -571,6 +688,7 @@ function loadConfig() {
 //  Android 原生桥（WebView 环境下 window.AndroidBridge 由 Kotlin 注入）
 // ═══════════════════════════════════════════════════════════════════
 const NATIVE = typeof window.AndroidBridge !== 'undefined';
+const LOCK_STATE_KEY = 'ble_lock_physical_state';
 
 window.JSBridge = (() => {
   const pending = new Map();
@@ -662,6 +780,52 @@ function setBtnState(state) {
 const delay = ms => new Promise(r => setTimeout(r, ms));
 function pad2(n) { return String(n).padStart(2, '0'); }
 function pad3(n) { return String(n).padStart(3, '0'); }
+function maybeExitAfterAutoCloseSuccess() {
+  const autoExit = document.getElementById('cfg-auto-exit')?.checked;
+  if (!autoExit) return;
+  log('自动关锁成功，正在退出 APP...', 'info');
+  setTimeout(() => {
+    if (NATIVE && typeof window.AndroidBridge?.exitApp === 'function') {
+      window.AndroidBridge.exitApp();
+    } else {
+      window.close();
+    }
+  }, 500);
+}
+function getLockStateId(cfg) {
+  const keyId = (cfg?.keyId || document.getElementById('cfg-keyid')?.value || '').trim().toLowerCase();
+  const bluetoothId = (cfg?.bluetoothId || document.getElementById('cfg-btid')?.value || '').trim().toUpperCase();
+  return keyId || bluetoothId || 'default';
+}
+function readLockStateMap() {
+  try { return JSON.parse(localStorage.getItem(LOCK_STATE_KEY) || '{}') || {}; } catch(_) { return {}; }
+}
+function getStoredLockState(cfg) {
+  const state = readLockStateMap()[getLockStateId(cfg)];
+  return state === 'open' ? 'open' : 'closed';
+}
+function setStoredLockState(cfg, state) {
+  const nextState = state === 'open' ? 'open' : 'closed';
+  const data = readLockStateMap();
+  data[getLockStateId(cfg)] = nextState;
+  try { localStorage.setItem(LOCK_STATE_KEY, JSON.stringify(data)); } catch(_) {}
+  syncDebugLockButtons();
+}
+function ensureLockOperationAllowed(cfg, action) {
+  const state = getStoredLockState(cfg);
+  if (action === 'open' && state === 'open') throw new Error('程序已记录锁为打开状态，禁止重复开锁');
+  if (action === 'close' && state === 'closed') throw new Error('程序已记录锁为关闭状态，禁止重复关锁');
+}
+function syncDebugLockButtons() {
+  const openBtn = document.getElementById('debugOpenOnlyBtn');
+  const closeBtn = document.getElementById('debugCloseOnlyBtn');
+  if (!openBtn || !closeBtn) return;
+  const state = getStoredLockState();
+  openBtn.disabled = state === 'open' || busy;
+  closeBtn.disabled = state === 'closed' || busy;
+  openBtn.title = state === 'open' ? '程序已记录锁为打开状态，不能重复开锁' : '危险操作：仅发送开锁指令';
+  closeBtn.title = state === 'closed' ? '程序已记录锁为关闭状态，不能重复关锁' : '危险操作：仅发送关锁指令';
+}
 function hexToBytes(hex) {
   const b = new Uint8Array(hex.length >> 1);
   for (let i = 0; i < b.length; i++) b[i] = parseInt(hex.slice(i*2, i*2+2), 16);
@@ -892,7 +1056,7 @@ async function autoFindDevice(targetId, scanAll) {
 // ═══════════════════════════════════════════════════════════════════
 //  开锁协议核心（通用，供两条路径复用）
 // ═══════════════════════════════════════════════════════════════════
-async function runLockProtocol(cfg, writeFunc, waiters) {
+async function runLockProtocol(cfg, writeFunc, waiters, mode='normal') {
   function addWaiter(cmdId, cb) { const l=waiters.get(cmdId)||[]; l.push(cb); waiters.set(cmdId,l); }
   function removeWaiter(cmdId, cb) {
     const l=waiters.get(cmdId); if(!l) return;
@@ -925,7 +1089,34 @@ async function runLockProtocol(cfg, writeFunc, waiters) {
   const token = tokenFrame.slice(12, 28);
   log(`Token: ${bytesToHex(token).slice(0,8)}...`, 'info');
 
+  if (mode === 'openOnly' || mode === 'closeOnly') {
+    const isClose = mode === 'closeOnly';
+    const action = isClose ? 2 : 1;
+    const logicalAction = isClose ? 'close' : 'open';
+    const actionName = isClose ? '关锁' : '开锁';
+    ensureLockOperationAllowed(cfg, logicalAction);
+    log(`发送仅${actionName}指令...`, 'warn');
+    const req = buildOpenLockReq(token, cfg, action);
+    console.log(`TX Debug${isClose ? 'Close' : 'Open'}LockReq`, bytesToHex(req));
+    await writeFunc(req);
+    let status = null;
+    try { const f=await waitCmd(0xf00d,5000); status=new DataView(f.buffer,f.byteOffset,f.byteLength).getUint16(10,false); }
+    catch(_) { status=null; }
+    if (status!==null && status!==0)
+      throw new Error(`仅${actionName}失败，错误码 0x${status.toString(16).toUpperCase().padStart(4,'0')}`);
+    log(status===null?`仅${actionName}指令已发送（无响应确认）`:`仅${actionName}成功！`, status===null?'warn':'success');
+    if (status === 0) {
+      setStoredLockState(cfg, isClose ? 'closed' : 'open');
+      setBtnState(isClose ? 'closed' : 'success');
+    } else {
+      log(`未收到仅${actionName}成功反馈，锁状态保持不变`, 'warn');
+      setBtnState('error');
+    }
+    return;
+  }
+
   // OpenLock
+  ensureLockOperationAllowed(cfg, 'open');
   log('发送开锁指令...', 'info');
   const openReq = buildOpenLockReq(token, cfg, 1);
   console.log('TX OpenLockReq', bytesToHex(openReq));
@@ -936,6 +1127,12 @@ async function runLockProtocol(cfg, writeFunc, waiters) {
   if (status!==null && status!==0)
     throw new Error(`开锁失败，错误码 0x${status.toString(16).toUpperCase().padStart(4,'0')}`);
   log(status===null?'开锁指令已发送（无响应确认）':'开锁成功！', status===null?'warn':'success');
+  if (status !== 0) {
+    log('未收到开锁成功反馈，锁状态保持不变，停止自动关锁', 'warn');
+    setBtnState('error');
+    return;
+  }
+  setStoredLockState(cfg, 'open');
   setBtnState('success');
 
   // 倒计时
@@ -944,6 +1141,7 @@ async function runLockProtocol(cfg, writeFunc, waiters) {
   for (let i=holdSecs; i>0; i--) { lbl.textContent=`${i} 秒后关锁`; await delay(1000); }
 
   // AutoClose
+  ensureLockOperationAllowed(cfg, 'close');
   log('自动关锁中...', 'info');
   setBtnState('busy');
   const closeReq = buildOpenLockReq(token, cfg, 2);
@@ -954,15 +1152,21 @@ async function runLockProtocol(cfg, writeFunc, waiters) {
   catch(_) { cs=null; }
   if (cs!==null && cs!==0) {
     log(`自动关锁失败 0x${cs.toString(16).toUpperCase().padStart(4,'0')}`, 'error'); setBtnState('error');
+  } else if (cs === 0) {
+    log('自动关锁成功！', 'success'); setBtnState('closed');
+    setStoredLockState(cfg, 'closed');
+    maybeExitAfterAutoCloseSuccess();
   } else {
-    log(cs===null?'关锁指令已发送（无响应确认）':'自动关锁成功！', cs===null?'warn':'success'); setBtnState('closed');
+    log('关锁指令已发送（无响应确认）', 'warn');
+    log('未收到自动关锁成功反馈，锁状态保持不变', 'warn');
+    setBtnState('error');
   }
 }
 
 // ═══════════════════════════════════════════════════════════════════
 //  开锁主流程 — Android 原生 BLE 路径
 // ═══════════════════════════════════════════════════════════════════
-async function doOpenLockNative(cfg) {
+async function doOpenLockNative(cfg, mode='normal') {
   const targetId = normalizeName(cfg.bluetoothId);
   log(`目标设备 ID: ${cfg.bluetoothId}`, 'info');
 
@@ -1016,7 +1220,7 @@ async function doOpenLockNative(cfg) {
   }
 
   try {
-    await runLockProtocol(cfg, nativeWrite, waiters);
+    await runLockProtocol(cfg, nativeWrite, waiters, mode);
   } finally {
     window.JSBridge.setNotifyHandler(null);
     window.AndroidBridge.bleDisconnect();
@@ -1026,7 +1230,7 @@ async function doOpenLockNative(cfg) {
 // ═══════════════════════════════════════════════════════════════════
 //  开锁主流程 — Web Bluetooth 路径（浏览器降级）
 // ═══════════════════════════════════════════════════════════════════
-async function doOpenLock(cfg, scanAll=false) {
+async function doOpenLock(cfg, scanAll=false, mode='normal') {
   if (!navigator.bluetooth) throw new Error('此浏览器不支持 Web Bluetooth API');
 
   const targetId = normalizeName(cfg.bluetoothId);
@@ -1083,7 +1287,7 @@ async function doOpenLock(cfg, scanAll=false) {
   }
 
   try {
-    await runLockProtocol(cfg, webWrite, waiters);
+    await runLockProtocol(cfg, webWrite, waiters, mode);
   } finally {
     readCh.removeEventListener('characteristicvaluechanged', onNotify);
     if (device.gatt?.connected) device.gatt.disconnect();
@@ -1178,10 +1382,23 @@ let activeKeyId = null;
 function loadKeys() {
   try { savedKeys   = JSON.parse(localStorage.getItem(KEYS_KEY)) || []; } catch(_) { savedKeys = []; }
   try { activeKeyId = localStorage.getItem(ACTIVE_KEY_KEY) || null; }    catch(_) {}
+  sortKeysByLabel();
 }
 
 function persistKeys()      { try { localStorage.setItem(KEYS_KEY,       JSON.stringify(savedKeys)); } catch(_) {} }
 function persistActiveKey() { try { localStorage.setItem(ACTIVE_KEY_KEY, activeKeyId || '');         } catch(_) {} }
+
+function sortKeysByLabel() {
+  savedKeys.sort((a, b) => {
+    const al = (a.label || '').trim();
+    const bl = (b.label || '').trim();
+    if (al && !bl) return -1;
+    if (!al && bl) return 1;
+    const byLabel = al.localeCompare(bl, 'zh-Hans-CN', { numeric: true, sensitivity: 'base' });
+    if (byLabel !== 0) return byLabel;
+    return String(a.bluetoothid || a.keyid || '').localeCompare(String(b.bluetoothid || b.keyid || ''), 'zh-Hans-CN', { numeric: true, sensitivity: 'base' });
+  });
+}
 
 function autoSaveKey(item, loginname, cookies, appinfo) {
   if (!item.keyid) return;
@@ -1197,6 +1414,7 @@ function autoSaveKey(item, loginname, cookies, appinfo) {
     appinfo:     appinfo          || null,
     savedAt:     new Date().toISOString(),
   });
+  sortKeysByLabel();
   persistKeys();
   renderKeysList();
   log(`新钥匙已保存: ${item.keyid.slice(0,8)}...`, 'success');
@@ -1222,6 +1440,7 @@ function activateKey(keyid) {
   }
   renderKeysList();
   renderActiveKeyCard();
+  syncDebugLockButtons();
 }
 
 function deleteKey(keyid) {
@@ -1297,7 +1516,7 @@ function openKeyEditor(keyid) {
 }
 
 function closeKeyEditor() {
-  document.getElementById('keyEditorModal').classList.remove('open');
+  document.getElementById('keyEditorModal'). classList.remove('open');
 }
 
 function saveKeyEdit() {
@@ -1325,6 +1544,7 @@ function saveKeyEdit() {
     if (existing >= 0) savedKeys[existing] = { ...savedKeys[existing], ...edits };
     else savedKeys.push({ ...edits, savedAt: new Date().toISOString() });
   }
+  sortKeysByLabel();
   persistKeys();
   renderKeysList();
   closeKeyEditor();
@@ -1406,6 +1626,7 @@ function mergeImportedKeys(text) {
       if (idx >= 0) { savedKeys[idx] = { ...savedKeys[idx], ...k }; merged++; }
       else          { savedKeys.push(k); added++; }
     }
+    sortKeysByLabel();
     persistKeys();
     renderKeysList();
     alert(`导入完成！新增 ${added} 把，合并更新 ${merged} 把`);
@@ -1472,6 +1693,9 @@ async function refreshConfig() {
     for (const item of data.list) {
       autoSaveKey(item, loginname, currentCookies, currentAppinfo);
     }
+    sortKeysByLabel();
+    persistKeys();
+    renderKeysList();
 
     const item = data.list[0];
     document.getElementById('cfg-btid').value   = item.bluetoothid || '';
@@ -1503,12 +1727,8 @@ async function refreshConfig() {
 // ═══════════════════════════════════════════════════════════════════
 //  按钮点击入口
 // ═══════════════════════════════════════════════════════════════════
-async function handleClick(scanAll=false) {
-  if (busy) return;
-  busy = true;
-  setBtnState('busy');
-
-  const cfg = {
+function getLockConfig() {
+  return {
     bluetoothId:      document.getElementById('cfg-btid').value.trim().toUpperCase(),
     keyId:            document.getElementById('cfg-keyid').value.trim().toLowerCase(),
     loginName:        document.getElementById('cfg-login').value.trim(),
@@ -1524,19 +1744,37 @@ async function handleClick(scanAll=false) {
     openReverseType:  0,
     serverAddress:    'csmy.hzcu.edu.cn',
   };
+}
+
+async function runLockAction({ scanAll=false, mode='normal' } = {}) {
+  if (busy) return;
+  busy = true;
+  syncDebugLockButtons();
+  setBtnState('busy');
+
+  const cfg = getLockConfig();
 
   try {
     if (NATIVE) {
-      await doOpenLockNative(cfg);
+      await doOpenLockNative(cfg, mode);
     } else {
-      await doOpenLock(cfg, scanAll);
+      await doOpenLock(cfg, scanAll, mode);
     }
   } catch(e) {
     log(e.message || String(e), 'error');
     setBtnState('error');
   } finally {
     busy = false;
+    syncDebugLockButtons();
   }
+}
+
+async function handleClick(scanAll=false) {
+  await runLockAction({ scanAll, mode: 'normal' });
+}
+
+async function handleDebugLockCommand(mode) {
+  await runLockAction({ scanAll: false, mode });
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1544,15 +1782,41 @@ async function handleClick(scanAll=false) {
 // ═══════════════════════════════════════════════════════════════════
 function stepDelay(delta) {
   const input = document.getElementById('cfg-delay');
-  const val   = Math.min(300, Math.max(1, (parseInt(input.value, 10) || 5) + delta));
+  const current = parseInt(input.value, 10);
+  const base = Number.isFinite(current) ? current : 5;
+  const val = Math.min(300, Math.max(1, base + delta));
   input.value = val;
-  document.getElementById('delayDisplay').textContent = val;
   saveConfig();
 }
 
+let delayHoldTimer = null;
+let delayHoldInterval = null;
+function startDelayHold(delta) {
+  stopDelayHold();
+  delayHoldTimer = setTimeout(() => {
+    stepDelay(delta);
+    delayHoldInterval = setInterval(() => stepDelay(delta), 90);
+  }, 300);
+}
+function stopDelayHold() {
+  if (delayHoldTimer) { clearTimeout(delayHoldTimer); delayHoldTimer = null; }
+  if (delayHoldInterval) { clearInterval(delayHoldInterval); delayHoldInterval = null; }
+}
+
 function syncDelayDisplay() {
-  const val = parseInt(document.getElementById('cfg-delay').value, 10) || 5;
-  document.getElementById('delayDisplay').textContent = val;
+  const input = document.getElementById('cfg-delay');
+  const current = parseInt(input.value, 10);
+  const val = Math.min(300, Math.max(1, Number.isFinite(current) ? current : 5));
+  input.value = val;
+}
+
+function syncAutoOpenDelayVisibility() {
+  const toggle = document.getElementById('cfg-auto-open');
+  const field = document.getElementById('autoOpenDelayField');
+  const input = document.getElementById('cfg-auto-open-delay');
+  const enabled = !!toggle?.checked;
+  if (field) field.style.display = enabled ? '' : 'none';
+  if (input) input.disabled = !enabled;
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1573,6 +1837,7 @@ function switchTab(tab) {
 (function init() {
   loadConfig();
   syncDelayDisplay();
+  syncAutoOpenDelayVisibility();
   loadInfoPanelSettings();
   loadKeys();
   // 若活跃钥匙有 appinfo，以它为准覆盖全局面板数据
@@ -1591,8 +1856,49 @@ function switchTab(tab) {
     el.addEventListener('input', () => {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(saveConfig, 600);
+      if (id === 'cfg-btid' || id === 'cfg-keyid') syncDebugLockButtons();
     });
-    el.addEventListener('change', saveConfig);
+    el.addEventListener('change', () => {
+      saveConfig();
+      if (id === 'cfg-btid' || id === 'cfg-keyid') syncDebugLockButtons();
+    });
+  }
+  const delayInput = document.getElementById('cfg-delay');
+  if (delayInput) {
+    delayInput.addEventListener('input', () => {
+      const current = parseInt(delayInput.value, 10);
+      if (Number.isFinite(current)) {
+        delayInput.value = Math.min(300, Math.max(1, current));
+      }
+      saveConfig();
+    });
+    delayInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        syncDelayDisplay();
+        saveConfig();
+        delayInput.blur();
+      }
+    });
+    delayInput.addEventListener('change', () => {
+      syncDelayDisplay();
+      saveConfig();
+    });
+    delayInput.addEventListener('blur', () => {
+      syncDelayDisplay();
+      saveConfig();
+    });
+  }
+
+  const autoOpenToggle = document.getElementById('cfg-auto-open');
+  autoOpenToggle?.addEventListener('change', syncAutoOpenDelayVisibility);
+  syncDebugLockButtons();
+  if (autoOpenToggle?.checked) {
+    const lockBtn = document.getElementById('lockBtn');
+    const delayInput = document.getElementById('cfg-auto-open-delay');
+    const rawDelay = delayInput ? parseInt(delayInput.value, 10) : 300;
+    const delayMs = Number.isFinite(rawDelay) ? Math.min(60000, Math.max(0, rawDelay)) : 300;
+    setTimeout(() => lockBtn?.click(), delayMs);
   }
 })();
 </script>
