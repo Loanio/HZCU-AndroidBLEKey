@@ -44,3 +44,5 @@ UI 层为纯 HTML + JS，运行在 WebView 内；原生层通过 AndroidBridge �
 - `androidx.core:core-ktx:1.13.0`
 - `androidx.appcompat:appcompat:1.7.0`
 - `com.squareup.okhttp3:okhttp:4.12.0`
+
+如果这个项目对你有帮助，方便的话就请点个star吧！
