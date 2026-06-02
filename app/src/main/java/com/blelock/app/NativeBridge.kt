@@ -2,15 +2,20 @@ package com.blelock.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.DownloadManager
 import android.bluetooth.*
 import android.bluetooth.le.*
+import android.content.BroadcastReceiver
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
+import android.net.Uri
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.widget.Toast
@@ -112,6 +117,25 @@ class NativeBridge(private val context: Context, private val webView: WebView) {
         }
     }
 
+    @JavascriptInterface
+    fun showToast(message: String) {
+        ui.post { Toast.makeText(context, message, Toast.LENGTH_LONG).show() }
+    }
+
+    @JavascriptInterface
+    fun openExternalUrl(url: String) {
+        ui.post {
+            try {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+            } catch (e: Exception) {
+                Toast.makeText(context, "无法打开浏览器：${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     // ── BLE state ─────────────────────────────────────────────────────
     private val btAdapter: BluetoothAdapter? by lazy {
         (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
@@ -139,6 +163,30 @@ class NativeBridge(private val context: Context, private val webView: WebView) {
             val builder = Request.Builder()
                 .url(url)
                 .post(body.toRequestBody("application/json; charset=utf-8".toMediaType()))
+            JSONObject(headersJson).keys().forEach { k ->
+                builder.addHeader(k, JSONObject(headersJson).getString(k))
+            }
+            builder.build()
+        } catch (e: Exception) {
+            jsCall("window.JSBridge.onHttpResult('$cbId', 0, ${quo(e.message ?: "bad request")})")
+            return
+        }
+
+        http.newCall(req).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                jsCall("window.JSBridge.onHttpResult('$cbId', 0, ${quo(e.message ?: "network error")})")
+            }
+            override fun onResponse(call: Call, response: Response) {
+                val respBody = response.body?.string() ?: ""
+                jsCall("window.JSBridge.onHttpResult('$cbId', ${response.code}, ${quo(respBody)})")
+            }
+        })
+    }
+
+    @JavascriptInterface
+    fun httpGet(url: String, headersJson: String, cbId: String) {
+        val req = try {
+            val builder = Request.Builder().url(url).get()
             JSONObject(headersJson).keys().forEach { k ->
                 builder.addHeader(k, JSONObject(headersJson).getString(k))
             }
@@ -295,6 +343,77 @@ class NativeBridge(private val context: Context, private val webView: WebView) {
             }
         } catch (e: Exception) {
             ui.post { Toast.makeText(context, "保存失败：${e.message}", Toast.LENGTH_SHORT).show() }
+        }
+    }
+
+    @JavascriptInterface
+    fun downloadAndInstallApk(url: String, filename: String, cbId: String) {
+        try {
+            val apkName = if (filename.endsWith(".apk", true)) filename else "app-release.apk"
+            val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            val request = DownloadManager.Request(Uri.parse(url)).apply {
+                setTitle(apkName)
+                setDescription("Downloading app update")
+                setMimeType("application/vnd.android.package-archive")
+                setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, apkName)
+                setAllowedOverMetered(true)
+                setAllowedOverRoaming(true)
+            }
+            val downloadId = manager.enqueue(request)
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(ctx: Context, intent: Intent) {
+                    val completedId = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
+                    if (completedId != downloadId) return
+                    try { ctx.unregisterReceiver(this) } catch (_: Exception) {}
+
+                    val query = DownloadManager.Query().setFilterById(downloadId)
+                    manager.query(query)?.use { cursor ->
+                        if (!cursor.moveToFirst()) {
+                            bleFail(cbId, "无法读取下载结果")
+                            return
+                        }
+                        val status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+                        if (status != DownloadManager.STATUS_SUCCESSFUL) {
+                            bleFail(cbId, "下载失败，状态码 $status")
+                            return
+                        }
+                    }
+                    val uri = manager.getUriForDownloadedFile(downloadId)
+                    if (uri == null) {
+                        bleFail(cbId, "无法获取 APK 文件")
+                        return
+                    }
+                    ui.post {
+                        Toast.makeText(context, "已下载到下载文件夹：$apkName", Toast.LENGTH_LONG).show()
+                        openApkInstaller(uri)
+                    }
+                    bleOk(cbId, apkName)
+                }
+            }
+            val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                @Suppress("DEPRECATION")
+                context.registerReceiver(receiver, filter)
+            }
+            ui.post { Toast.makeText(context, "已创建下载任务：$apkName", Toast.LENGTH_SHORT).show() }
+        } catch (e: Exception) {
+            bleFail(cbId, e.message ?: "download failed")
+        }
+    }
+
+    private fun openApkInstaller(uri: Uri) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(context, "无法打开安装界面：${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 

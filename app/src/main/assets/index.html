@@ -90,6 +90,14 @@
       outline: none; transition: border-color .15s; -webkit-appearance: none; appearance: none;
     }
     .field input:focus { border-color: var(--accent); }
+    .field select {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 8px; color: var(--text); font-size: .78rem; font-family: monospace;
+      outline: none; transition: border-color .15s;
+    }
+    .field select:focus { border-color: var(--accent); }
+    .phone-field label { width: 56px; }
+    .country-code-select { flex: 0 0 110px; max-width: 110px; }
 
     .feature-field {
       justify-content: space-between; align-items: center;
@@ -125,6 +133,69 @@
     .danger-actions .action-btn:disabled {
       border-color: var(--border); color: var(--muted);
       opacity: .45; cursor: not-allowed;
+    }
+
+    .star-card {
+      position: relative; width: 100%; max-width: 400px; margin-bottom: 14px;
+      overflow: hidden; border: none; border-radius: 14px; padding: 2px;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(135deg, #fff7ad 0%, #fbbf24 25%, #38bdf8 52%, #a78bfa 76%, #ffffff 100%);
+      box-shadow: 0 18px 44px rgba(251,191,36,.28), 0 0 0 1px rgba(255,255,255,.22);
+      transition: transform .14s, box-shadow .18s, filter .18s;
+    }
+    .star-card:active {
+      transform: scale(.985);
+      box-shadow: 0 10px 30px rgba(56,189,248,.24), 0 0 0 1px rgba(255,255,255,.32);
+      filter: saturate(1.1);
+    }
+    .star-card::before {
+      content: ''; position: absolute; inset: -60px;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255,255,255,.88) 0 2px, transparent 3px),
+        radial-gradient(circle at 78% 18%, rgba(255,255,255,.82) 0 1px, transparent 2px),
+        radial-gradient(circle at 62% 78%, rgba(255,255,255,.8) 0 2px, transparent 3px),
+        linear-gradient(115deg, transparent 30%, rgba(255,255,255,.5) 46%, transparent 58%);
+      transform: rotate(8deg);
+      pointer-events: none;
+    }
+    .star-card-inner {
+      position: relative; display: flex; align-items: center; gap: 13px;
+      min-height: 108px; padding: 16px 15px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.96), rgba(248,250,252,.9) 48%, rgba(236,254,255,.94)),
+        #ffffff;
+      border-radius: 12px; color: #111827;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.95);
+    }
+    .star-badge {
+      position: relative; flex: 0 0 58px; width: 58px; height: 58px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 16px; background: #111827; color: #facc15;
+      font-size: 1.72rem; font-weight: 800;
+      box-shadow: 0 10px 24px rgba(17,24,39,.28), inset 0 0 0 1px rgba(255,255,255,.12);
+    }
+    .star-badge::after {
+      content: ''; position: absolute; inset: -6px; border-radius: 20px;
+      border: 1px solid rgba(17,24,39,.16);
+    }
+    .star-content { flex: 1; min-width: 0; }
+    .star-eyebrow {
+      display: inline-flex; align-items: center; gap: 5px;
+      color: #0f766e; font-size: .62rem; font-weight: 800;
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+    .star-title {
+      color: #0f172a; font-size: 1.02rem; font-weight: 850;
+      line-height: 1.22; margin-top: 4px;
+    }
+    .star-desc {
+      color: #475569; font-size: .72rem; line-height: 1.4; margin-top: 4px;
+    }
+    .star-cta {
+      flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 50%; background: #f59e0b;
+      color: #111827; font-size: 1.05rem; font-weight: 900;
+      box-shadow: 0 8px 18px rgba(245,158,11,.34);
     }
 
     .switch-field { justify-content: space-between; }
@@ -484,7 +555,7 @@
       </div>
       <div class="field">
         <label for="cfg-cookies">Cookies</label>
-        <input type="text" id="cfg-cookies" value="9B308BAAB362EDEB4DFE42EE2006829B" autocomplete="off" spellcheck="false">
+        <input type="text" id="cfg-cookies" value="" autocomplete="off" spellcheck="false">
       </div>
       <button class="refresh-cfg-btn" onclick="refreshConfig()">&#x21BB;  刷新配置</button>
     </div>
@@ -537,7 +608,7 @@
     <div class="card" id="experimentalCard">
       <div class="card-header">
         <span class="card-title">实验功能</span>
-        <button class="icon-btn" title="实验功能信息" onclick="alert('实验功能说明：\n\n自动开锁：启动 APP 后自动触发一次开锁操作。\n自动开锁延迟：开启自动开锁后，等待指定毫秒数再执行。\n自动退出：收到明确的自动关锁成功结果后退出 APP。\n仅开锁/仅关锁：危险调试操作，可能损坏锁，仅开发调试用。')">ℹ️</button>
+        <button class="icon-btn" title="实验功能信息" onclick="alert('实验功能说明：\n\n自动开锁：启动 APP 后自动触发一次开锁操作。\n自动开锁延迟：开启自动开锁后，等待指定毫秒数再执行。\n自动退出：收到明确的自动关锁成功结果后退出 APP。\n自动检测更新：启动 APP 时检查 GitHub Release，新版本可下载并打开安装界面；自动退出开启时不会检查。\n仅开锁/仅关锁：危险调试操作，可能损坏锁，仅开发调试用。')">ℹ️</button>
       </div>
       <div class="card-body">
         <div class="field feature-field switch-field">
@@ -567,6 +638,16 @@
             <span class="switch-slider"></span>
           </label>
         </div>
+        <div class="field feature-field switch-field">
+          <div class="feature-copy">
+            <label class="feature-name" for="cfg-auto-update">自动检测更新</label>
+            <div class="feature-desc">启动 APP 时检查新版本，自动退出功能开启时不检查</div>
+          </div>
+          <label class="switch" for="cfg-auto-update" aria-label="启动时自动检测更新">
+            <input type="checkbox" id="cfg-auto-update">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
         <div class="danger-tools">
           <div class="danger-note">危险操作：多人同时使用可能会造成竞态冲突，可能损坏锁，谨慎使用。</div>
           <div class="danger-actions">
@@ -574,6 +655,17 @@
             <button class="action-btn" id="debugCloseOnlyBtn" onclick="handleDebugLockCommand('closeOnly')">仅关锁</button>
           </div>
         </div>
+      </div>
+    </div>
+    <div class="star-card" role="button" tabindex="0" onclick="openProjectRepository()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProjectRepository();}" aria-label="打开项目 GitHub 页面，给作者点个 star">
+      <div class="star-card-inner">
+        <div class="star-badge">★</div>
+        <div class="star-content">
+          <div class="star-eyebrow">Open Source Project</div>
+          <div class="star-title">给作者点个 Star</div>
+          <div class="star-desc">喜欢这个项目的话，去 GitHub 支持一下，也方便以后找到更新。</div>
+        </div>
+        <div class="star-cta">↗</div>
       </div>
     </div>
     <div class="log-card">
@@ -653,6 +745,46 @@
   </div>
 
   <div class="notice" id="notice"></div>
+
+  <!-- ══════════════════════════════════════════════
+       Modal: 首次使用手机号
+  ══════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="firstUseModal">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span class="modal-title">首次使用</span>
+      </div>
+      <p class="hint">请选择区号并输入手机号以拉取可用钥匙配置</p>
+      <div class="field phone-field" style="margin-top:10px">
+        <label for="firstUseCountryCode">区号</label>
+        <select id="firstUseCountryCode" class="country-code-select" aria-label="选择国家或地区区号">
+          <option value="+86" selected>+86 中国大陆</option>
+          <option value="+852">+852 香港</option>
+          <option value="+853">+853 澳门</option>
+          <option value="+886">+886 台湾</option>
+          <option value="+1">+1 美国/加拿大</option>
+          <option value="+44">+44 英国</option>
+          <option value="+81">+81 日本</option>
+          <option value="+82">+82 韩国</option>
+          <option value="+65">+65 新加坡</option>
+          <option value="+60">+60 马来西亚</option>
+          <option value="+61">+61 澳大利亚</option>
+          <option value="+66">+66 泰国</option>
+          <option value="+33">+33 法国</option>
+          <option value="+49">+49 德国</option>
+          <option value="+39">+39 意大利</option>
+          <option value="+7">+7 俄罗斯</option>
+        </select>
+      </div>
+      <div class="field phone-field">
+        <label for="firstUsePhone">手机号</label>
+        <input type="tel" id="firstUsePhone" autocomplete="tel" inputmode="tel" placeholder="请输入不含区号的手机号">
+      </div>
+      <p class="hint" id="firstUseError" style="display:none; color:var(--error); margin-top:8px"></p>
+      <button class="btn-primary" id="firstUseConfirmBtn" onclick="submitFirstUsePhone()">确认</button>
+    </div>
+  </div>
+
   <input type="file" id="importFileInput" accept=".json" style="display:none" aria-label="导入 JSON 文件" onchange="handleImportFile(event)">
 
 <script>
@@ -660,7 +792,10 @@
 //  配置持久化（localStorage）
 // ═══════════════════════════════════════════════════════════════════
 const CFG_KEY = 'ble_lock_cfg';
-const CFG_FIELDS = ['cfg-login','cfg-cookies','cfg-btid','cfg-keyid','cfg-expire','cfg-create','cfg-delay','cfg-auto-open','cfg-auto-open-delay','cfg-auto-exit'];
+const CFG_FIELDS = ['cfg-login','cfg-cookies','cfg-btid','cfg-keyid','cfg-expire','cfg-create','cfg-delay','cfg-auto-open','cfg-auto-open-delay','cfg-auto-exit','cfg-auto-update'];
+const APP_VERSION = '1.0.2';
+const UPDATE_API_URL = 'https://api.github.com/repos/Loanio/HZCU-AndroidBLEKey/releases/latest';
+const PROJECT_REPO_URL = 'https://github.com/Loanio/HZCU-AndroidBLEKey';
 
 function saveConfig() {
   const data = {};
@@ -728,6 +863,18 @@ async function apiPost(url, headers, bodyObj) {
   return resp.json();
 }
 
+async function apiGet(url, headers = {}) {
+  if (NATIVE) {
+    const r = await nativeCall(id =>
+      window.AndroidBridge.httpGet(url, JSON.stringify(headers), id)
+    );
+    return JSON.parse(r.body);
+  }
+  const resp = await fetch(url, { method: 'GET', headers });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  return resp.json();
+}
+
 // ═══════════════════════════════════════════════════════════════════
 //  环境检测
 // ═══════════════════════════════════════════════════════════════════
@@ -755,6 +902,53 @@ function clearLog() { document.getElementById('logList').innerHTML = '<li>等待
 function showNotice(msg) {
   const el = document.getElementById('notice');
   el.textContent = msg; el.classList.add('show');
+}
+function showToast(msg) {
+  if (NATIVE && typeof window.AndroidBridge?.showToast === 'function') {
+    window.AndroidBridge.showToast(String(msg));
+  } else {
+    showNotice(String(msg));
+  }
+}
+function openProjectRepository() {
+  if (NATIVE && typeof window.AndroidBridge?.openExternalUrl === 'function') {
+    window.AndroidBridge.openExternalUrl(PROJECT_REPO_URL);
+  } else {
+    window.open(PROJECT_REPO_URL, '_blank');
+  }
+}
+
+function explainKeyFetchError(error) {
+  const raw = (error?.message || String(error || '')).trim();
+  const lower = raw.toLowerCase();
+  let title = '钥匙拉取失败';
+  let reason = '暂时无法完成钥匙拉取。';
+  let solution = '请稍后重试；如果一直失败，请检查手机号和网络后再试。';
+
+  if (/http\s*0/i.test(raw) || lower.includes('network error') || lower.includes('failed to fetch') || lower.includes('timeout') || lower.includes('timed out')) {
+    reason = 'APP 没有成功连接到学校服务器，通常是网络、DNS、校园网或服务器临时不可用导致。';
+    solution = '请切换网络后重试，例如从 Wi‑Fi 切到移动数据；也可以稍等一会再试。';
+  } else if (/http\s*401|http\s*403/i.test(raw) || raw.includes('登录') || raw.includes('未登录') || raw.includes('session') || raw.includes('Cookie')) {
+    reason = '登录状态无效或服务器拒绝了当前请求。';
+    solution = '请确认手机号属于学校系统账号；如果你手动填过 Cookie，请清空或重新获取后再试。';
+  } else if (/http\s*404/i.test(raw)) {
+    reason = '服务器接口地址无法访问，可能是学校系统接口变更或临时维护。';
+    solution = '请稍后重试；如果持续出现，请反馈给开发者。';
+  } else if (/http\s*5\d\d/i.test(raw)) {
+    reason = '学校服务器当前返回异常。';
+    solution = '这通常不是你输入的问题，请稍后再试。';
+  } else if (raw.includes('没有可用的锁配置') || raw.includes('未拉取到可用钥匙') || raw.includes('list') || raw.includes('count')) {
+    reason = '服务器没有返回这个账号可用的钥匙。';
+    solution = '请确认手机号是否填对、是否已在学校系统绑定门锁权限，或联系管理员确认钥匙是否已下发。';
+  } else if (raw.includes('result') || raw.includes('message') || raw.includes('msg') || raw.includes('失败')) {
+    reason = '学校服务器返回了失败结果，可能是账号不存在、手机号未绑定、权限不足或系统拒绝。';
+    solution = '请检查手机号和区号是否正确；如果确认无误，请联系管理员确认账号权限。';
+  } else if (raw.includes('json') || raw.includes('parse') || raw.includes('Unexpected')) {
+    reason = '服务器返回了异常内容，APP 无法识别。';
+    solution = '请稍后重试；如果一直失败，可能是服务器页面或接口发生变化。';
+  }
+
+  return `${title}\n可能原因：${reason}\n解决办法：${solution}${raw ? `\n技术信息：${raw}` : ''}`;
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1638,6 +1832,80 @@ function mergeImportedKeys(text) {
 // ═══════════════════════════════════════════════════════════════════
 //  刷新锁配置（登录 + 拉取钥匙信息）
 // ═══════════════════════════════════════════════════════════════════
+async function pullKeyConfig(loginname) {
+  const cookiesInput = document.getElementById('cfg-cookies');
+  const buildHeaders = () => {
+    const headers = { 'Content-Type': 'application/json' };
+    const cookie = cookiesInput.value.trim();
+    if (cookie) headers['Cookie'] = cookie.includes('JSESSIONID=') ? cookie : `JSESSIONID=${cookie}`;
+    return headers;
+  };
+
+  document.getElementById('cfg-login').value = loginname;
+  log(`刷新登录状态 (${loginname})...`, 'info');
+  const loginResp = await apiPost(
+    'https://csmy.hzcu.edu.cn/csmy/bsframe/business//AppUser!appLogin.do',
+    buildHeaders(), { loginname }
+  );
+  log('登录状态已刷新', 'info');
+
+  if (loginResp?.appinfo) {
+    infoPanelData = loginResp.appinfo;
+    saveInfoPanelSettings();
+    renderInfoPanel();
+  }
+
+  const newCookie = loginResp?.jsessionid || loginResp?.JSESSIONID || loginResp?.sessionId || loginResp?.sessionid || loginResp?.cookie;
+  if (newCookie) {
+    const normalized = String(newCookie).replace(/^JSESSIONID=/i, '');
+    cookiesInput.value = normalized;
+    log('已更新会话 Cookie', 'info');
+  }
+
+  log('正在拉取锁配置...', 'info');
+  const data = await apiPost(
+    'https://csmy.hzcu.edu.cn/csmy/bsframe/business/AppLockGrant!appPullDownKeyInfoList.do',
+    buildHeaders(), { statusstr:'0;1;2;3;4;5', page:1, order:'order by keyinfoid desc', rows:20 }
+  );
+
+  if (data.result !== 'success') {
+    throw new Error(data.message || data.msg || data.error || `锁配置拉取失败：${JSON.stringify(data)}`);
+  }
+  if (!Array.isArray(data.list) || data.list.length === 0) {
+    throw new Error(`当前账号没有可用的锁配置。后端返回：${JSON.stringify({ result: data.result, total: data.total, count: data.count, message: data.message || data.msg || '' })}`);
+  }
+
+  const currentCookies = cookiesInput.value.trim();
+  const currentAppinfo = loginResp?.appinfo || null;
+  for (const item of data.list) {
+    autoSaveKey(item, loginname, currentCookies, currentAppinfo);
+  }
+  sortKeysByLabel();
+  persistKeys();
+  renderKeysList();
+
+  const item = data.list[0];
+  document.getElementById('cfg-btid').value   = item.bluetoothid || '';
+  document.getElementById('cfg-keyid').value  = item.keyid       || '';
+  document.getElementById('cfg-expire').value = item.expiretime  || '';
+  document.getElementById('cfg-create').value = item.createtime  || '';
+  log(`蓝牙ID:   ${item.bluetoothid}`,  'success');
+  log(`Key ID:   ${item.keyid}`,         'success');
+  log(`到期时间: ${item.expiretime}`,    'success');
+  log(`创建时间: ${item.createtime}`,    'success');
+  log('配置已更新', 'success');
+
+  if (!activeKeyId && item.keyid) {
+    activeKeyId = item.keyid;
+    persistActiveKey();
+    renderActiveKeyCard();
+    renderKeysList();
+  }
+
+  saveConfig();
+  return data;
+}
+
 async function refreshConfig() {
   const loginname = document.getElementById('cfg-login').value.trim();
   if (!loginname) { log('请先填写账号', 'warn'); return; }
@@ -1646,81 +1914,123 @@ async function refreshConfig() {
   btn.disabled = true; btn.textContent = '刷新中…'; btn.style.opacity = '.6';
 
   try {
-    const cookiesInput = document.getElementById('cfg-cookies');
-    const buildHeaders = () => {
-      const headers = { 'Content-Type': 'application/json' };
-      const cookie = cookiesInput.value.trim();
-      if (cookie) headers['Cookie'] = cookie.includes('JSESSIONID=') ? cookie : `JSESSIONID=${cookie}`;
-      return headers;
-    };
-
-    log(`刷新登录状态 (${loginname})...`, 'info');
-    const loginResp = await apiPost(
-      'https://csmy.hzcu.edu.cn/csmy/bsframe/business//AppUser!appLogin.do',
-      buildHeaders(), { loginname }
-    );
-    log('登录状态已刷新', 'info');
-
-    // 保存 appinfo 到信息面板
-    if (loginResp?.appinfo) {
-      infoPanelData = loginResp.appinfo;
-      saveInfoPanelSettings();
-      renderInfoPanel();
-    }
-
-    const newCookie = loginResp?.jsessionid || loginResp?.JSESSIONID || loginResp?.sessionId || loginResp?.sessionid || loginResp?.cookie;
-    if (newCookie) {
-      const normalized = String(newCookie).replace(/^JSESSIONID=/i, '');
-      cookiesInput.value = normalized;
-      log('已更新会话 Cookie', 'info');
-    }
-
-    log('正在拉取锁配置...', 'info');
-    const data = await apiPost(
-      'https://csmy.hzcu.edu.cn/csmy/bsframe/business/AppLockGrant!appPullDownKeyInfoList.do',
-      buildHeaders(), { statusstr:'0;1;2;3;4;5', page:1, order:'order by keyinfoid desc', rows:20 }
-    );
-
-    if (data.result !== 'success') {
-      throw new Error(data.message || data.msg || data.error || `锁配置拉取失败：${JSON.stringify(data)}`);
-    }
-    if (!Array.isArray(data.list) || data.list.length === 0) {
-      throw new Error(`当前账号没有可用的锁配置。后端返回：${JSON.stringify({ result: data.result, total: data.total, count: data.count, message: data.message || data.msg || '' })}`);
-    }
-
-    const currentCookies = cookiesInput.value.trim();
-    const currentAppinfo = loginResp?.appinfo || null;
-    for (const item of data.list) {
-      autoSaveKey(item, loginname, currentCookies, currentAppinfo);
-    }
-    sortKeysByLabel();
-    persistKeys();
-    renderKeysList();
-
-    const item = data.list[0];
-    document.getElementById('cfg-btid').value   = item.bluetoothid || '';
-    document.getElementById('cfg-keyid').value  = item.keyid       || '';
-    document.getElementById('cfg-expire').value = item.expiretime  || '';
-    document.getElementById('cfg-create').value = item.createtime  || '';
-    log(`蓝牙ID:   ${item.bluetoothid}`,  'success');
-    log(`Key ID:   ${item.keyid}`,         'success');
-    log(`到期时间: ${item.expiretime}`,    'success');
-    log(`创建时间: ${item.createtime}`,    'success');
-    log('配置已更新', 'success');
-
-    // 若当前无激活钥匙，自动激活第一把
-    if (!activeKeyId && item.keyid) {
-      activeKeyId = item.keyid;
-      persistActiveKey();
-      renderActiveKeyCard();
-      renderKeysList();
-    }
-
-    saveConfig();
+    await pullKeyConfig(loginname);
   } catch(e) {
+    const friendly = explainKeyFetchError(e);
     log(e.message || String(e), 'error');
+    showToast(friendly);
   } finally {
     btn.disabled = false; btn.textContent = '↻  刷新配置'; btn.style.opacity = '';
+  }
+}
+
+function maybeShowFirstUseModal() {
+  if (savedKeys.length > 0) return;
+  const modal = document.getElementById('firstUseModal');
+  const phoneInput = document.getElementById('firstUsePhone');
+  const countrySelect = document.getElementById('firstUseCountryCode');
+  const savedLogin = document.getElementById('cfg-login').value.trim();
+  const parsed = parseSavedPhone(savedLogin);
+  countrySelect.value = parsed.countryCode;
+  phoneInput.value = parsed.nationalNumber;
+  modal.classList.add('open');
+  setTimeout(() => phoneInput.focus(), 150);
+}
+
+const PHONE_RULES = {
+  '+86':  { name: '中国大陆', pattern: /^1[3-9]\d{9}$/, example: '13800138000', hint: '11 位，以 1 开头，第二位为 3-9' },
+  '+852': { name: '香港', pattern: /^[456789]\d{7}$/, example: '51234567', hint: '8 位，通常以 4-9 开头' },
+  '+853': { name: '澳门', pattern: /^6\d{7}$/, example: '61234567', hint: '8 位，通常以 6 开头' },
+  '+886': { name: '台湾', pattern: /^9\d{8}$/, example: '912345678', hint: '9 位，手机号码去掉开头 0，例如 912345678' },
+  '+1':   { name: '美国/加拿大', pattern: /^[2-9]\d{2}[2-9]\d{6}$/, example: '4155552671', hint: '10 位 NANP 号码，不含开头 1' },
+  '+44':  { name: '英国', pattern: /^7\d{9}$/, example: '7123456789', hint: '10 位，手机号去掉开头 0，例如 7123456789' },
+  '+81':  { name: '日本', pattern: /^(70|80|90)\d{8}$/, example: '9012345678', hint: '10 位，手机号码去掉开头 0，例如 9012345678' },
+  '+82':  { name: '韩国', pattern: /^10\d{8}$/, example: '1012345678', hint: '10 位，手机号码去掉开头 0，例如 1012345678' },
+  '+65':  { name: '新加坡', pattern: /^[689]\d{7}$/, example: '81234567', hint: '8 位，通常以 6、8 或 9 开头' },
+  '+60':  { name: '马来西亚', pattern: /^1\d{8,9}$/, example: '123456789', hint: '9-10 位，手机号码去掉开头 0' },
+  '+61':  { name: '澳大利亚', pattern: /^4\d{8}$/, example: '412345678', hint: '9 位，手机号码去掉开头 0' },
+  '+66':  { name: '泰国', pattern: /^[689]\d{8}$/, example: '812345678', hint: '9 位，手机号码去掉开头 0' },
+  '+33':  { name: '法国', pattern: /^[67]\d{8}$/, example: '612345678', hint: '9 位，手机号码去掉开头 0' },
+  '+49':  { name: '德国', pattern: /^1[5-7]\d{8,9}$/, example: '15123456789', hint: '10-11 位，手机号码去掉开头 0' },
+  '+39':  { name: '意大利', pattern: /^3\d{8,9}$/, example: '3123456789', hint: '9-10 位，通常以 3 开头' },
+  '+7':   { name: '俄罗斯', pattern: /^9\d{9}$/, example: '9123456789', hint: '10 位，通常以 9 开头' },
+};
+
+function parseSavedPhone(value) {
+  const raw = String(value || '').replace(/[\s-]/g, '');
+  const codes = Object.keys(PHONE_RULES).sort((a, b) => b.length - a.length);
+  const code = codes.find(c => raw.startsWith(c));
+  if (code) return { countryCode: code, nationalNumber: raw.slice(code.length) };
+  if (/^86\d{11}$/.test(raw)) return { countryCode: '+86', nationalNumber: raw.slice(2) };
+  return { countryCode: '+86', nationalNumber: raw };
+}
+
+function normalizePhoneInput(value) {
+  return String(value || '').replace(/[\s()-]/g, '');
+}
+
+function validatePhoneByCountry(value, countryCode) {
+  const raw = String(value || '').trim();
+  const normalized = normalizePhoneInput(raw);
+  const rule = PHONE_RULES[countryCode];
+  const regionName = rule?.name || countryCode;
+  if (!raw) {
+    return { ok: false, value: normalized, message: `手机号不能为空，请输入 ${regionName} 手机号。` };
+  }
+  if (/^\+/.test(normalized)) {
+    return { ok: false, value: normalized, message: `手机号输入框不要填写区号；请在下拉框选择 ${countryCode}，这里只输入本地手机号。` };
+  }
+  const numericCode = countryCode.replace('+', '');
+  if (normalized.startsWith(numericCode) && normalized.length > (rule?.example.length || 6)) {
+    return { ok: false, value: normalized, message: `请不要在手机号里重复填写区号 ${countryCode}；区号用下拉框选择即可。` };
+  }
+  if (/[^0-9]/.test(normalized)) {
+    return { ok: false, value: normalized, message: '手机号只能包含数字；请删除加号、字母或其它特殊字符。' };
+  }
+  let localNumber = normalized;
+  if (countryCode !== '+86' && localNumber.startsWith('0')) {
+    localNumber = localNumber.replace(/^0+/, '');
+  }
+  if (rule && !rule.pattern.test(localNumber)) {
+    return {
+      ok: false,
+      value: localNumber,
+      message: `${regionName}手机号格式不正确，应为${rule.hint}，例如 ${rule.example}。`
+    };
+  }
+  if (!rule && !/^\d{6,15}$/.test(localNumber)) {
+    return { ok: false, value: localNumber, message: '手机号长度应为 6-15 位数字，请检查是否多填或少填。' };
+  }
+  return { ok: true, value: localNumber, loginValue: countryCode === '+86' ? localNumber : `${countryCode}${localNumber}`, message: '' };
+}
+
+async function submitFirstUsePhone() {
+  const input = document.getElementById('firstUsePhone');
+  const countryCode = document.getElementById('firstUseCountryCode').value;
+  const err = document.getElementById('firstUseError');
+  const btn = document.getElementById('firstUseConfirmBtn');
+  const phoneCheck = validatePhoneByCountry(input.value, countryCode);
+  input.value = phoneCheck.value;
+  if (!phoneCheck.ok) {
+    err.textContent = phoneCheck.message;
+    err.style.display = '';
+    showToast(phoneCheck.message);
+    return;
+  }
+  btn.disabled = true; btn.textContent = '拉取中…';
+  err.style.display = 'none';
+  try {
+    await pullKeyConfig(phoneCheck.loginValue);
+    if (savedKeys.length === 0) throw new Error('未拉取到可用钥匙');
+    document.getElementById('firstUseModal').classList.remove('open');
+    showToast('钥匙配置已拉取成功');
+  } catch(e) {
+    const friendly = explainKeyFetchError(e);
+    err.textContent = friendly;
+    err.style.display = '';
+    showToast(friendly);
+  } finally {
+    btn.disabled = false; btn.textContent = '确认';
   }
 }
 
@@ -1746,13 +2056,52 @@ function getLockConfig() {
   };
 }
 
+function validateLockConfig(cfg) {
+  const missing = [];
+  if (!cfg.bluetoothId) missing.push('蓝牙ID');
+  if (!cfg.keyId) missing.push('Key ID');
+  if (!cfg.loginName) missing.push('账号');
+  if (!cfg.expireTime) missing.push('到期时间');
+  if (!cfg.createTime) missing.push('创建时间');
+  if (!cfg.hardVersion) missing.push('硬件版本');
+  if (!cfg.serverAddress) missing.push('服务器地址');
+  if (missing.length) {
+    return {
+      ok: false,
+      message: `锁配置信息不完整：${missing.join('、')}不能为空。请修改锁配置信息或者重新拉取钥匙。`
+    };
+  }
+  if (!/^[0-9a-f]+$/i.test(cfg.keyId) || cfg.keyId.length % 2 !== 0) {
+    return {
+      ok: false,
+      message: '锁配置信息不完整：Key ID 格式不正确。请修改锁配置信息或者重新拉取钥匙。'
+    };
+  }
+  return { ok: true, message: '' };
+}
+
+function explainLockActionError(error) {
+  const raw = error?.message || String(error || '');
+  if (/0x0009/i.test(raw)) {
+    return '开锁失败：锁配置信息不完整，请修改锁配置信息或者重新拉取钥匙。';
+  }
+  return raw;
+}
+
 async function runLockAction({ scanAll=false, mode='normal' } = {}) {
   if (busy) return;
+  const cfg = getLockConfig();
+  const configCheck = validateLockConfig(cfg);
+  if (!configCheck.ok) {
+    log(configCheck.message, 'error');
+    showToast(configCheck.message);
+    setBtnState('error');
+    return;
+  }
+
   busy = true;
   syncDebugLockButtons();
   setBtnState('busy');
-
-  const cfg = getLockConfig();
 
   try {
     if (NATIVE) {
@@ -1761,7 +2110,9 @@ async function runLockAction({ scanAll=false, mode='normal' } = {}) {
       await doOpenLock(cfg, scanAll, mode);
     }
   } catch(e) {
+    const friendly = explainLockActionError(e);
     log(e.message || String(e), 'error');
+    if (friendly) showToast(friendly);
     setBtnState('error');
   } finally {
     busy = false;
@@ -1817,6 +2168,61 @@ function syncAutoOpenDelayVisibility() {
   const enabled = !!toggle?.checked;
   if (field) field.style.display = enabled ? '' : 'none';
   if (input) input.disabled = !enabled;
+}
+
+function normalizeVersion(v) {
+  return String(v || '').trim().replace(/^v/i, '').split(/[+-]/)[0];
+}
+
+function compareVersions(a, b) {
+  const pa = normalizeVersion(a).split('.').map(n => parseInt(n, 10) || 0);
+  const pb = normalizeVersion(b).split('.').map(n => parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+function findReleaseApkAsset(release) {
+  const assets = Array.isArray(release?.assets) ? release.assets : [];
+  return assets.find(a => String(a.name || '').toLowerCase() === 'app-release.apk')
+      || assets.find(a => String(a.name || '').toLowerCase().endsWith('.apk'));
+}
+
+async function checkForUpdatesOnLaunch() {
+  const autoUpdate = document.getElementById('cfg-auto-update')?.checked;
+  const autoExit = document.getElementById('cfg-auto-exit')?.checked;
+  if (!autoUpdate || autoExit) return;
+  try {
+    log('正在检查更新...', 'info');
+    const release = await apiGet(UPDATE_API_URL, {
+      'Accept': 'application/vnd.github+json',
+      'User-Agent': 'HZCU-AndroidBLEKey'
+    });
+    const latestVersion = normalizeVersion(release.tag_name || release.name);
+    if (!latestVersion || compareVersions(latestVersion, APP_VERSION) <= 0) {
+      log(`当前已是最新版本 ${APP_VERSION}`, 'info');
+      return;
+    }
+    const asset = findReleaseApkAsset(release);
+    if (!asset?.browser_download_url) {
+      log(`发现新版本 ${latestVersion}，但未找到 app-release.apk`, 'warn');
+      return;
+    }
+    const ok = confirm(`发现新版本 ${latestVersion}（当前 ${APP_VERSION}），是否下载并安装？`);
+    if (!ok) return;
+    if (NATIVE && typeof window.AndroidBridge?.downloadAndInstallApk === 'function') {
+      log(`开始下载新版本 ${latestVersion}...`, 'info');
+      await nativeCall(id => window.AndroidBridge.downloadAndInstallApk(asset.browser_download_url, 'app-release.apk', id));
+      log('新版本 APK 已下载，正在打开安装界面...', 'success');
+    } else {
+      window.open(asset.browser_download_url, '_blank');
+    }
+  } catch (e) {
+    log(`检查更新失败：${e.message || String(e)}`, 'warn');
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1893,7 +2299,9 @@ function switchTab(tab) {
   const autoOpenToggle = document.getElementById('cfg-auto-open');
   autoOpenToggle?.addEventListener('change', syncAutoOpenDelayVisibility);
   syncDebugLockButtons();
-  if (autoOpenToggle?.checked) {
+  maybeShowFirstUseModal();
+  setTimeout(checkForUpdatesOnLaunch, 1000);
+  if (autoOpenToggle?.checked && savedKeys.length > 0) {
     const lockBtn = document.getElementById('lockBtn');
     const delayInput = document.getElementById('cfg-auto-open-delay');
     const rawDelay = delayInput ? parseInt(delayInput.value, 10) : 300;
